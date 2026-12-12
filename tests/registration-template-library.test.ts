@@ -57,6 +57,10 @@ test('registered templates have distinct path-safe names', () => {
     registrationTemplateFilename('CP-ABCDEF12', 8),
     'CP-ABCDEF12-8-cut-cricut-template.pdf',
   );
+  assert.equal(
+    registrationTemplateFilename('CP-ABCDEF12', 12),
+    'CP-ABCDEF12-12-cut-cricut-template.pdf',
+  );
   assert.throws(() => registrationTemplateFilename('../escape', 6));
   assert.throws(() => registrationTemplateFilename('CP-1234ABCD', 9));
 });

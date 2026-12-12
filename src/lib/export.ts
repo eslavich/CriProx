@@ -426,6 +426,20 @@ export function instructions(project: Project, sheets: Sheet[], calibration: boo
         .join('\n') +
       `\n\nThe SVG is a geometry reference, not a second registered cut layer. The eight-card Tabloid-to-${printPaper.outputPaper} route remains experimental until the printer and Cricut read and cut a measured test sheet.\n`
     );
+  if (project.settings.profile === 'twelve')
+    return (
+      `CRIPROX — ${calibration ? 'PHYSICAL SIZE CHECK' : project.name}\n\n` +
+      `This package contains twelve-card artwork PNGs and matching SVG silhouettes. It does not contain Cricut sensor marks. Use Create print PDF in CriProx for the registered Tabloid pages.\n\n` +
+      `TWELVE-CARD REGISTERED PRINT WORKFLOW\n1. In Create print PDF, download the magenta setup PNG. Upload it to Design Space as one flat Print Then Cut image at the size that CriProx shows. Keep all twelve cards and the transparent gaps together.\n2. Select portrait Tabloid (11 × 17 in) in Design Space and the system print dialog. On Windows, use More settings > Advanced > Paper Size to select Tabloid. Turn off scaling. Save the complete one-page Tabloid PDF with bleed off and all four sensor marks. CriProx checks its size on import.\n3. Import that Tabloid PDF in Create print PDF. CriProx checks the card pattern and the four sensor marks.\n4. Export the registered card PDFs. Open them in a PDF application and print them on Tabloid (11 × 17 in) paper at 100% / Actual size, with fit-to-page off. Make sure that all four marks are complete. Do a measured cut on plain paper before you use card stock.\n5. Reopen the same saved Design Space cut job and use a 12 × 24 in mat. A change to card spacing, machine, paper, cut layout, or the saved job requires a new capture.\n\n` +
+      `SHEET SIZES\n` +
+      sheets
+        .map(
+          (s) =>
+            `Sheet ${s.index + 1}: ${formatDimensions(s.width, s.height, project.settings.units)}; ${s.placements.length} cards; ${mmToPx(s.width, project.settings.dpi)} × ${mmToPx(s.height, project.settings.dpi)} px at ${project.settings.dpi} DPI.`,
+        )
+        .join('\n') +
+      `\n\nThe SVG is a geometry reference, not a second registered cut layer. The twelve-card Tabloid layout is experimental until the printer and Cricut read and cut a measured test sheet.\n`
+    );
   const seven = project.settings.profile === 'seven',
     cardCount = seven ? 'seven' : 'six';
   return (

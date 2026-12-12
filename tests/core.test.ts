@@ -1067,3 +1067,13 @@ test('project validation accepts the twelve-card layout only on Tabloid with fix
   ])
     assert.throws(() => validateProject(project(invalid)), JSON.stringify(invalid));
 });
+test('twelve-card export instructions keep capture, print, and cut on Tabloid', () => {
+  const guide = instructions({ ...EMPTY_PROJECT, settings: twelveCardSettings }, [], false);
+  assert.match(guide, /TWELVE-CARD/);
+  assert.match(guide, /Tabloid \(11 × 17 in\) in Design Space and the system print dialog/);
+  assert.match(guide, /100% \/ Actual size/);
+  assert.match(guide, /12 × 24 in mat/);
+  assert.match(guide, /experimental/);
+  assert.doesNotMatch(guide, /\bsix\b/);
+  assert.doesNotMatch(guide, /moves the whole capture onto/);
+});

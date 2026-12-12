@@ -542,3 +542,71 @@ test('a capture of the wrong size for Tabloid paper asks for a Tabloid page', as
     /Capture a portrait Tabloid \(11 × 17 in\) page/,
   );
 });
+const twelveCardSettings = {
+  ...DEFAULT_SETTINGS,
+  paper: 'tabloid' as const,
+  profile: 'twelve' as const,
+  gap: 1,
+  bleed: 0.5,
+};
+test('capture recognizes all twelve slots on portrait Tabloid and rejects a missing slot', () => {
+  const f = fixture(1, false, true, false, twelveCardSettings, 44.2, 38.4, 279.4, 431.8),
+    p = detectTemplate(f.data, f.w, f.h, 279.4, 431.8, twelveCardSettings);
+  assert.ok(Math.abs(p.leftMm - 44.2) < 0.15);
+  assert.ok(Math.abs(p.topMm - 38.4) < 0.15);
+  const missing = fixture(1, true, true, false, twelveCardSettings, 44.2, 38.4, 279.4, 431.8);
+  assert.throws(() =>
+    detectTemplate(missing.data, missing.w, missing.h, 279.4, 431.8, twelveCardSettings),
+  );
+});
+test('twelve-card Tabloid fronts and backs print on the captured Tabloid page', async () => {
+  const source = await PDFDocument.create();
+  source.addPage([792, 1224]).drawRectangle({
+    x: 36,
+    y: 1188,
+    width: 10,
+    height: 10,
+    color: rgb(0, 0, 0),
+  });
+  const profile = {
+      version: 1 as const,
+      key: registrationKey(twelveCardSettings),
+      name: 'Tabloid twelve capture',
+      capturedAt: new Date().toISOString(),
+      pdf: await source.save(),
+      pageWidthPt: 792,
+      pageHeightPt: 1224,
+      leftMm: 44.2,
+      topMm: 38.4,
+      preview: '',
+    },
+    project = {
+      version: 1 as const,
+      name: 'Twelve-card output',
+      entries: [{ ...entry, quantity: 12 }],
+      settings: twelveCardSettings,
+    };
+  assert.equal(registeredOutputFrame(profile, twelveCardSettings).marginMm, 0);
+  for (const result of [
+    await buildRegisteredPdf(project, profile, () => {}, true),
+    await buildRegisteredBackPdf(project, profile, () => {}, true),
+  ]) {
+    const output = await PDFDocument.load(result);
+    assert.equal(output.getPageCount(), 1);
+    assert.ok(Math.abs(output.getPage(0).getWidth() - 792) < 0.001);
+    assert.ok(Math.abs(output.getPage(0).getHeight() - 1224) < 0.001);
+  }
+  assert.notEqual(registrationKey(twelveCardSettings), registrationKey(DEFAULT_SETTINGS));
+  assert.notEqual(
+    registrationKey(twelveCardSettings),
+    registrationKey({ ...DEFAULT_SETTINGS, paper: 'a4', profile: 'eight' }),
+  );
+});
+test('a Letter capture for the twelve-card Tabloid layout asks for a Tabloid page', async () => {
+  const letter = await PDFDocument.create();
+  letter.addPage([612, 792]);
+  await assert.rejects(
+    captureProfile(await letter.save(), twelveCardSettings, 'x'),
+    /Capture a portrait Tabloid \(11 × 17 in\) page/,
+  );
+});

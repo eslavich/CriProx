@@ -1729,7 +1729,9 @@ function ExportModal({
             marks before printing.
           </div>
         )}
-        {(project.settings.profile === 'seven' || project.settings.profile === 'eight') && (
+        {(project.settings.profile === 'seven' ||
+          project.settings.profile === 'eight' ||
+          project.settings.profile === 'twelve') && (
           <div className="warning-box">
             This registered layout is experimental. Confirm one page, all four sensor marks, and a
             measured test cut before using card stock.
