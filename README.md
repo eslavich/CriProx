@@ -41,6 +41,7 @@ CriProx brings the fiddly parts of a playtest-card workflow into one focused des
 | ⬇️ **Guided updates**       | Browse the changelog anytime with new releases clearly marked, then download and verify the right desktop package for guided installation. |
 | ✂️ **Reusable cuts**         | Capture a Design Space template once, print CriProx PDFs from a PDF application, and cut with the same saved project.             |
 | ✅ **Compact print workflow** | Completed setup and settings collapse into summaries with green checks. Reopen any section whenever you need it.                 |
+| 🗞️ **Twelve cards on Tabloid** | Print 12 cards on one 11 × 17 in sheet with a Cricut Maker or Explore. This layout is experimental. |
 | 📐 **Manual nine-card cuts** | Print a 3×3 PDF with paper-edge guides for a trimmer, or use a matched Basic Cut PNG with a Cricut.                              |
 | 🔁 **Fronts and backs**      | Export manual-refeed or alternating duplex pages; double-sided cards automatically use their matching reverse face.              |
 | 💾 **Local project library** | Drag decks into subfolders, search and sort your library, keep artwork with each project, and save reusable defaults in Settings.                   |
@@ -164,7 +165,7 @@ npm run package   # Build an installer for the current operating system
 
 CriProx is a software-tested prototype. Its layout, export, density metadata, project validation, and registered-PDF recognition are covered by automated and manual checks. Real-world sensor acquisition, printer scaling, cutter alignment, and repeatability still depend on the exact machine, calibration, printer, paper, and mat.
 
-The six-card layout uses an experimental Tabloid setup in Design Space to capture a reusable Letter or A4 template; seven-card supports Letter only. Print the finished CriProx PDFs from a dedicated PDF application and cut with the matching saved Design Space project. The eight-card layout captures a full Tabloid PDF from Design Space and reframes its complete marked area onto the selected US Letter or A4 output paper without scaling, provided it fits with at least 1 mm clearance. The Sheet area selector shows only layouts supported by the selected paper and cutting method. Test one size-check sheet and record physical measurements before printing a full deck. The [validation record](docs/VALIDATION.md) tracks what is proven in software and what still needs hardware acceptance.
+The six-card layout uses an experimental Tabloid setup in Design Space to capture a reusable Letter or A4 template; seven-card supports Letter only. Print the finished CriProx PDFs from a dedicated PDF application and cut with the matching saved Design Space project. The eight-card layout captures a full Tabloid PDF from Design Space and reframes its complete marked area onto the selected US Letter or A4 output paper without scaling, provided it fits with at least 1 mm clearance. The experimental twelve-card layout prints and cuts on Tabloid (11 × 17 in) paper with a Maker or Explore. The Sheet area selector shows only layouts supported by the selected paper and cutting method. Test one size-check sheet and record physical measurements before printing a full deck. The [validation record](docs/VALIDATION.md) tracks what is proven in software and what still needs hardware acceptance.
 
 ## Community
 

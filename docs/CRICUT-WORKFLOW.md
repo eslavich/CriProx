@@ -234,6 +234,18 @@ The eight-card profile fixes two horizontal cards per row across four rows at 63
 4. Save the resulting size-check PDF and print it from a dedicated PDF application on the selected **US Letter** or **A4** paper at **100% / Actual size**, with fit-to-page/shrink-to-fit disabled. Check all four marks on plain paper.
 5. Reopen the same saved Design Space project and mat, choose **Already Printed / Skip printing** when available, and cut the printed sheet. Confirm the machine reads the marks and cuts a 63 × 88 mm card before printing a full deck.
 
+## Experimental twelve-card Tabloid layout
+
+The twelve-card profile fixes three upright cards per row across four rows at 63 × 88 mm per card, 1 mm gaps, and 2.5 mm corners. The complete magenta template is 191 × 355 mm. You need a Maker or Explore machine and a printer that prints on Tabloid (11 × 17 in) paper.
+
+1. Select **Tabloid** as the paper size in CriProx. The Sheet area changes to **12 cards · Print and Cut · Experimental**. Download the magenta setup PNG and upload it to Design Space as one flat Print Then Cut image. Set both Canvas dimensions to 191 × 355 mm and save the project.
+2. Select portrait **Tabloid (11 × 17 in)** in Design Space and the system print dialog. Turn bleed off and save one complete Tabloid PDF at **100% / Actual size**. Keep all twelve cards and all four sensor marks on one page.
+3. Import that PDF into **Create print PDF**. CriProx checks the twelve-card pattern and the four sensor marks. The capture stays on Tabloid.
+4. Save the size-check PDF and print it from a dedicated PDF application on **Tabloid** paper at **100% / Actual size**, with fit-to-page off. Check all four marks on plain paper.
+5. Put the sheet on a 12 × 24 in mat. Reopen the same saved Design Space project, choose **Already Printed / Skip printing** when available, and cut the sheet. Measure a 63 × 88 mm card before you print a full deck.
+
+The Cricut Maker accepts Tabloid Print Then Cut images up to 9.94 × 15.94 in. The 191 × 355 mm template is 7.52 × 13.98 in. The Explore series limit for Tabloid is not confirmed. Joy Xtra and Manual cutting do not show Tabloid. If you change to one of them, CriProx changes the paper to US Letter.
+
 ### Windows PDF capture troubleshooting
 
 Newer Design Space print setup opens the system print dialog automatically; the older
@@ -254,7 +266,7 @@ would exceed the size limit. It still checks the full card pattern, surrounding 
 clearance. Passing these checks does not establish physical cut accuracy; run the size-check cut
 on plain paper before printing a deck.
 
-The Sheet area selector follows the selected paper and cutting method. Maker and Explore offer six-, eight-, and nine-card layouts for A4; seven-card remains Letter-only. Changing an eight-card project between Letter and A4 preserves its layout but requires a matching capture for the new output paper.
+The Sheet area selector follows the selected paper and cutting method. Maker and Explore offer six-, eight-, and nine-card layouts for A4; seven-card remains Letter-only. Tabloid offers only the twelve-card layout. Changing an eight-card project between Letter and A4 preserves its layout but requires a matching capture for the new output paper.
 
 The earlier 0.1 mm-gap sample capture had a 7.63 × 10.63 in marked footprint and about 0.19 in top and bottom clearance after centering on Letter. The revised spacing needs a fresh Tabloid capture and a fit check for the selected output paper. Printer imageable area and borderless expansion can still clip marks. Reuse the same saved Design Space cut job and mat; a successful PDF fit alone does not prove sensor acquisition.
 
@@ -278,7 +290,7 @@ artwork; disabling backs keeps it saved for later. Upscaling choices stay with e
 you close and reopen **Create print PDF**. If saved Upscayl is unavailable, choose Built-in ESRGAN
 or turn upscaling off before preparing card sheets.
 
-Front and back bleed controls are independent on/off toggles. Front bleed and the bleed between card backs are fixed at 0.5 mm for the six-card and eight-card profiles and 0.05 mm for the tightly spaced seven-card profile. Because back pages do not contain registration marks, enabled back bleed extends 1.5 mm past exposed outside edges to cover small front-to-back alignment shifts without changing card positions or cut geometry.
+Front and back bleed controls are independent on/off toggles. Front bleed and the bleed between card backs are fixed at 0.5 mm for the six-card, eight-card, and twelve-card profiles and 0.05 mm for the tightly spaced seven-card profile. Because back pages do not contain registration marks, enabled back bleed extends 1.5 mm past exposed outside edges to cover small front-to-back alignment shifts without changing card positions or cut geometry.
 
 When a selected Scryfall card has two faces, CriProx warns that card-back printing is required. With
 card backs enabled, the face opposite the selected front is placed in that card's mirrored back-side
@@ -306,6 +318,7 @@ The PNG's alpha silhouette is the recommended Print Then Cut input. The SVG is s
 | Six-card result                   | Pending                      |
 | Seven-card one-page PDF capture   | Passed; physical cut pending |
 | Seven-card sensor / cut result    | Pending                      |
+| Twelve-card sensor / cut result   | Pending                      |
 | Nine-card Basic Cut import        | Pending                      |
 | Nine-card manual alignment result | Pending                      |
 

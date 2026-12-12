@@ -55,7 +55,8 @@ newly announced products may not have decklists or artwork yet.
 
 - Standard 63 × 88 mm card dimensions with a 2.5 mm corner radius.
 - 1 mm spacing in the standard layout profiles.
-- US Letter and A4 planning modes.
+- US Letter and A4 planning modes, plus Tabloid (11 × 17 in) for the twelve-card layout on Maker and
+  Explore machines.
 - Millimeter-based placement and vector geometry shared by preview and export.
 - Print-sheet preview with captured Cricut registration marks when available, sheet pagination,
   and zoom controls.
@@ -114,7 +115,7 @@ without changing the saved cut geometry. For later decks, save the finished PDF 
 print it from a dedicated PDF application, and reuse the matching saved Design Space cut project.
 
 - Front and back bleed are independent toggles.
-- Front bleed and the bleed between card backs are fixed at 0.5 mm for six-card and eight-card sheets and
+- Front bleed and the bleed between card backs are fixed at 0.5 mm for six-card, eight-card, and twelve-card sheets and
   0.05 mm for seven-card sheets. Back sheets extend artwork 1.5 mm past exposed outside edges to
   hide small front-to-back alignment shifts.
 - The captured PDF must correspond to the exact saved Design Space cut job.
@@ -313,6 +314,10 @@ The Maker/Explore experimental profile uses seven fixed 63 × 88 mm cards, 2.5 m
 
 The Maker/Explore experimental profile uses eight fixed horizontal cards in a 2 × 4 layout with 1 mm gaps. The magenta setup image is 177 × 255 mm. Design Space produces a complete portrait Tabloid capture; CriProx checks every slot and the complete marked footprint, then moves the capture and artwork together onto US Letter or A4 pages at actual size with at least 1 mm clearance. Print the finished PDFs from a dedicated PDF application and cut with the saved Design Space project. Fronts, backs, and previews use the selected output paper. A capture must fit that paper; changing paper requires a matching capture. The Sheet area selector hides layouts unavailable for the selected paper and cutting method; seven-card is Letter-only. Printer margins, sensor acquisition, and physical cutting remain unverified.
 
+### Twelve-card Tabloid layout
+
+The Maker/Explore experimental profile uses twelve fixed upright 63 × 88 mm cards in a 3 × 4 layout with 1 mm gaps and 2.5 mm corners. The magenta setup image is 191 × 355 mm. Select **Tabloid** as the paper size to use this layout. It is the only layout for Tabloid paper. Choose Tabloid (11 × 17 in) in Design Space and in the system print dialog, and capture a one-page portrait Tabloid PDF. CriProx keeps the capture on Tabloid. Print the finished PDFs on Tabloid paper from a dedicated PDF application and cut on a 12 × 24 in mat. Joy Xtra and Manual cutting do not show Tabloid. Sensor acquisition and physical cutting remain unverified. The Tabloid cut area of the Explore series is not confirmed.
+
 ### Nine-card manual layout
 
 The manual profile uses nine fixed 63 × 88 mm cards, 2.5 mm corners, 1 mm spacing, and a
@@ -332,5 +337,6 @@ mat, but it bypasses optical registration and remains physically unverified.
 - Manual nine-card cutting depends on repeatable page and cut-template placement on the mat.
 - Duplex alignment depends on repeatable printer feed.
 - Letter output for the six-, seven-, and eight-card profiles uses experimental Tabloid workflows. The eight-card profile requires a full Tabloid PDF capture and produces a new Letter PDF without scaling.
+- The twelve-card profile needs a printer that prints on Tabloid (11 × 17 in) paper.
 
 Always inspect the final contour in Design Space, set both dimensions from the supplied manifest, and avoid Auto-Resize. Complete a measured size-check and test cut before using a full sheet of card stock.
