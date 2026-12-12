@@ -22,10 +22,15 @@ const nineCardGeometry = (settings: Settings) => ({
   width: settings.width * 3 + settings.gap * 2,
   height: settings.height * 3 + settings.gap * 2,
 });
+const twelveCardGeometry = (settings: Settings) => ({
+  width: settings.width * 3 + settings.gap * 2,
+  height: settings.height * 4 + settings.gap * 3,
+});
 export function envelope(settings: Settings) {
   if (settings.profile === 'seven') return sevenCardGeometry(settings);
   if (settings.profile === 'eight') return eightCardGeometry(settings);
   if (settings.profile === 'nine') return nineCardGeometry(settings);
+  if (settings.profile === 'twelve') return twelveCardGeometry(settings);
   // This is an unvalidated candidate, not the product of multiplying Cricut's
   // nonrectangular maximum extents.
   return { width: 180, height: 220 };
@@ -57,6 +62,15 @@ export function grid(settings: Settings) {
       rows: 3,
       rotated: false,
       capacity: 9,
+    };
+  if (settings.profile === 'twelve')
+    return {
+      width: settings.width,
+      height: settings.height,
+      columns: 3,
+      rows: 4,
+      rotated: false,
+      capacity: 12,
     };
   const area = envelope(settings);
   const options = [false, true].map((rotated) => {
@@ -115,8 +129,8 @@ export function layout(entries: Entry[], settings: Settings): Sheet[] {
     }
     return sheets;
   }
-  if (settings.profile === 'nine') {
-    const bounds = nineCardGeometry(settings);
+  if (settings.profile === 'nine' || settings.profile === 'twelve') {
+    const bounds = envelope(settings);
     for (let start = 0; start < copies.length; start += g.capacity) {
       const page = copies.slice(start, start + g.capacity);
       sheets.push({

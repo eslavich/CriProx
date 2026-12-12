@@ -22,9 +22,11 @@ export const PAPER_SIZES: Record<
 };
 
 export function availableSheetProfiles(settings: Pick<Settings, 'paper' | 'machine'>) {
+  const registered = settings.machine === 'maker' || settings.machine === 'explore';
+  if (settings.paper === 'tabloid') return registered ? (['twelve'] as Settings['profile'][]) : [];
   const profiles: Settings['profile'][] = [];
   if (settings.machine !== 'manual') profiles.push('expanded');
-  if (settings.machine === 'maker' || settings.machine === 'explore') {
+  if (registered) {
     if (settings.paper === 'letter') profiles.push('seven');
     profiles.push('eight');
   }
@@ -34,6 +36,15 @@ export function availableSheetProfiles(settings: Pick<Settings, 'paper' | 'machi
 
 export function paperWorkflow(settings: Pick<Settings, 'paper' | 'profile'>) {
   const outputPaper = PAPER_SIZES[settings.paper].name;
+  if (settings.profile === 'twelve')
+    return {
+      outputPaper,
+      designSpacePaper: outputPaper,
+      systemPaper: outputPaper,
+      usesTabloidSetup: false,
+      capturesTabloid: false,
+      printsOnTabloid: true,
+    } as const;
   if (settings.profile === 'nine')
     return {
       outputPaper,
@@ -41,6 +52,7 @@ export function paperWorkflow(settings: Pick<Settings, 'paper' | 'profile'>) {
       systemPaper: outputPaper,
       usesTabloidSetup: false,
       capturesTabloid: false,
+      printsOnTabloid: false,
     } as const;
   if (settings.profile === 'eight')
     return {
@@ -49,6 +61,7 @@ export function paperWorkflow(settings: Pick<Settings, 'paper' | 'profile'>) {
       systemPaper: 'Tabloid (11 × 17 in)',
       usesTabloidSetup: true,
       capturesTabloid: true,
+      printsOnTabloid: false,
     } as const;
   return {
     outputPaper,
@@ -56,5 +69,6 @@ export function paperWorkflow(settings: Pick<Settings, 'paper' | 'profile'>) {
     systemPaper: outputPaper,
     usesTabloidSetup: true,
     capturesTabloid: false,
+    printsOnTabloid: false,
   } as const;
 }

@@ -618,6 +618,7 @@ test('paper workflow uses Tabloid setup for registered Letter and A4 output', ()
     systemPaper: 'US Letter',
     usesTabloidSetup: true,
     capturesTabloid: false,
+    printsOnTabloid: false,
   });
   assert.deepEqual(paperWorkflow({ paper: 'letter', profile: 'seven' }), {
     outputPaper: 'US Letter',
@@ -625,6 +626,7 @@ test('paper workflow uses Tabloid setup for registered Letter and A4 output', ()
     systemPaper: 'US Letter',
     usesTabloidSetup: true,
     capturesTabloid: false,
+    printsOnTabloid: false,
   });
   assert.deepEqual(paperWorkflow({ paper: 'letter', profile: 'eight' }), {
     outputPaper: 'US Letter',
@@ -632,6 +634,7 @@ test('paper workflow uses Tabloid setup for registered Letter and A4 output', ()
     systemPaper: 'Tabloid (11 × 17 in)',
     usesTabloidSetup: true,
     capturesTabloid: true,
+    printsOnTabloid: false,
   });
   assert.deepEqual(paperWorkflow({ paper: 'letter', profile: 'nine' }), {
     outputPaper: 'US Letter',
@@ -639,6 +642,7 @@ test('paper workflow uses Tabloid setup for registered Letter and A4 output', ()
     systemPaper: 'US Letter',
     usesTabloidSetup: false,
     capturesTabloid: false,
+    printsOnTabloid: false,
   });
   assert.deepEqual(paperWorkflow({ paper: 'a4', profile: 'expanded' }), {
     outputPaper: 'A4',
@@ -646,6 +650,7 @@ test('paper workflow uses Tabloid setup for registered Letter and A4 output', ()
     systemPaper: 'A4',
     usesTabloidSetup: true,
     capturesTabloid: false,
+    printsOnTabloid: false,
   });
   assert.deepEqual(paperWorkflow({ paper: 'a4', profile: 'nine' }), {
     outputPaper: 'A4',
@@ -653,6 +658,7 @@ test('paper workflow uses Tabloid setup for registered Letter and A4 output', ()
     systemPaper: 'A4',
     usesTabloidSetup: false,
     capturesTabloid: false,
+    printsOnTabloid: false,
   });
   assert.deepEqual(paperWorkflow({ paper: 'a4', profile: 'eight' }), {
     outputPaper: 'A4',
@@ -660,6 +666,7 @@ test('paper workflow uses Tabloid setup for registered Letter and A4 output', ()
     systemPaper: 'Tabloid (11 × 17 in)',
     usesTabloidSetup: true,
     capturesTabloid: true,
+    printsOnTabloid: false,
   });
 });
 test('eight-card export instructions use the selected output paper after Tabloid capture', () => {
@@ -982,4 +989,81 @@ test('cover artwork fills card and bleed bounds without exposing backing bars', 
   const contained = fitArtwork(816, 1110, 63, 88, 'contain');
   assert.ok(contained.height < 88);
   assert.equal(contained.width, 63);
+});
+const twelveCardSettings = {
+  ...DEFAULT_SETTINGS,
+  paper: 'tabloid' as const,
+  profile: 'twelve' as const,
+  gap: 1,
+  bleed: 0.5,
+};
+test('twelve-card Tabloid layout keeps a fixed 3-by-4 block of upright cards', () => {
+  const pages = layout([{ ...entry, quantity: 13 }], twelveCardSettings);
+  assert.equal(grid(twelveCardSettings).capacity, 12);
+  assert.deepEqual(
+    pages.map((page) => page.placements.length),
+    [12, 1],
+  );
+  assert.deepEqual(envelope(twelveCardSettings), { width: 191, height: 355 });
+  assert.equal(pages[1].width, 191);
+  assert.equal(pages[1].height, 355);
+  assert.deepEqual(
+    pages[0].placements.map(({ x, y, width, height, rotated }) => ({
+      x,
+      y,
+      width,
+      height,
+      rotated,
+    })),
+    [0, 1, 2, 3].flatMap((row) =>
+      [0, 1, 2].map((column) => ({
+        x: column * 64,
+        y: row * 89,
+        width: 63,
+        height: 88,
+        rotated: false,
+      })),
+    ),
+  );
+  assert.equal(fixedBleedMm(twelveCardSettings), 0.5);
+});
+test('Tabloid paper offers only the twelve-card layout, and only for Maker and Explore', () => {
+  for (const machine of ['maker', 'explore'] as const) {
+    assert.deepEqual(availableSheetProfiles({ paper: 'tabloid', machine }), ['twelve']);
+    for (const paper of ['letter', 'a4'] as const)
+      assert.ok(!availableSheetProfiles({ paper, machine }).includes('twelve'));
+  }
+  for (const machine of ['joy-xtra', 'manual'] as const)
+    assert.deepEqual(availableSheetProfiles({ paper: 'tabloid', machine }), []);
+});
+test('twelve-card Tabloid workflow captures and prints on Tabloid without reframing', () => {
+  assert.deepEqual(paperWorkflow({ paper: 'tabloid', profile: 'twelve' }), {
+    outputPaper: 'Tabloid (11 × 17 in)',
+    designSpacePaper: 'Tabloid (11 × 17 in)',
+    systemPaper: 'Tabloid (11 × 17 in)',
+    usesTabloidSetup: false,
+    capturesTabloid: false,
+    printsOnTabloid: true,
+  });
+});
+test('project validation accepts the twelve-card layout only on Tabloid with fixed geometry', () => {
+  const project = (settings: object) => ({
+    version: 1,
+    name: 'Tabloid',
+    entries: [entry],
+    settings: { ...twelveCardSettings, ...settings },
+  });
+  assert.equal(validateProject(project({})).settings.profile, 'twelve');
+  assert.equal(validateProject(project({ machine: 'explore' })).settings.machine, 'explore');
+  for (const invalid of [
+    { profile: 'expanded' },
+    { profile: 'nine' },
+    { paper: 'letter' },
+    { paper: 'a4' },
+    { machine: 'joy-xtra' },
+    { width: 64 },
+    { gap: 2 },
+    { radius: 3.5 },
+  ])
+    assert.throws(() => validateProject(project(invalid)), JSON.stringify(invalid));
 });
