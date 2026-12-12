@@ -54,12 +54,18 @@ export function defaultSettingsIssue(
   }
 }
 
-/** Keep dependent layout choices valid while editing defaults. */
-export function updateDefaultSettings(settings: Settings, patch: Partial<Settings>): Settings {
+/**
+ * Keep dependent paper, layout, and card geometry choices valid. Tabloid moves
+ * to US Letter for machines without Tabloid support, then an unavailable layout
+ * becomes the first layout available for the paper and cutting method.
+ */
+export function updateSheetSettings(settings: Settings, patch: Partial<Settings>): Settings {
   const next = { ...settings, ...patch };
   if (patch.machine || patch.paper || patch.profile) {
+    if (next.paper === 'tabloid' && next.machine !== 'maker' && next.machine !== 'explore')
+      next.paper = 'letter';
     if (!availableSheetProfiles(next).includes(next.profile))
-      next.profile = next.machine === 'manual' ? 'nine' : 'expanded';
+      next.profile = availableSheetProfiles(next)[0];
     if (next.profile !== 'expanded') {
       next.width = 63;
       next.height = 88;

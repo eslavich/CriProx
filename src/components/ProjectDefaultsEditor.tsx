@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import type { CardFace, Settings } from '../lib/types';
 import { PRINT_DPI_OPTIONS, BACK_OUTER_BLEED_MM, fixedBleedMm } from '../lib/types';
 import type { ProjectDefaults, DefaultSettingsGroup } from '../lib/project-defaults';
-import { updateDefaultSettings } from '../lib/project-defaults';
+import { updateSheetSettings } from '../lib/project-defaults';
 import { availableSheetProfiles } from '../lib/paper-workflow';
 import { grid } from '../lib/layout';
 import FrontBleedControl from './FrontBleedControl';
@@ -93,7 +93,7 @@ export default function ProjectDefaultsEditor({
   const id = useId(),
     s = draft.settings;
   const patch = (patch: Partial<Settings>) =>
-    change({ ...draft, settings: updateDefaultSettings(s, patch) });
+    change({ ...draft, settings: updateSheetSettings(s, patch) });
   useEffect(() => {
     let active = true;
     void window.criprox?.upscayl

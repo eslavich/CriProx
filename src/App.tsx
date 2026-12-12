@@ -79,16 +79,12 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import type { Card, Entry, PrintDpi, Project, Settings } from './lib/types';
-import {
-  DEFAULT_SETTINGS,
-  fixedBleedMm,
-  PRINT_DPI_OPTIONS,
-  STANDARD_CARD_RADIUS_MM,
-} from './lib/types';
+import { DEFAULT_SETTINGS, PRINT_DPI_OPTIONS } from './lib/types';
 import {
   FACTORY_PROJECT_DEFAULTS,
   projectFromDefaults,
   sheetSettingsMatch,
+  updateSheetSettings,
   validateProjectDefaults,
   withSheetSettingsDefaults,
   type ProjectDefaults,
@@ -2742,6 +2738,9 @@ export default function App() {
   function settings(patch: Partial<Settings>) {
     setProject((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
   }
+  function sheetSettings(patch: Partial<Settings>) {
+    setProject((p) => ({ ...p, settings: updateSheetSettings(p.settings, patch) }));
+  }
   async function saveSheetSettingsAsDefaults() {
     const next = withSheetSettingsDefaults(projectDefaults, project.settings);
     setSavingSheetDefaults(true);
@@ -3627,31 +3626,10 @@ export default function App() {
                       value={project.settings.machine}
                       onChange={(e) => {
                         const machine = e.target.value as Settings['machine'];
-                        settings({
+                        sheetSettings({
                           machine,
                           ...(machine === 'manual'
-                            ? {
-                                profile: 'nine' as const,
-                                width: 63,
-                                height: 88,
-                                gap: 1,
-                                radius: STANDARD_CARD_RADIUS_MM,
-                                bleed: project.settings.bleed > 0 ? 0.5 : 0,
-                                manualCutCorrectionX: 0,
-                                manualCutCorrectionY: 0,
-                              }
-                            : {}),
-                          ...((project.settings.profile === 'seven' ||
-                            project.settings.profile === 'eight') &&
-                          machine === 'joy-xtra'
-                            ? {
-                                profile: 'expanded' as const,
-                                gap: 1,
-                                bleed:
-                                  project.settings.bleed > 0
-                                    ? fixedBleedMm({ profile: 'expanded' })
-                                    : 0,
-                              }
+                            ? { manualCutCorrectionX: 0, manualCutCorrectionY: 0 }
                             : {}),
                         });
                       }}
@@ -3668,7 +3646,7 @@ export default function App() {
                   <div className="paper-options">
                     <button
                       className={project.settings.paper === 'letter' ? 'chosen' : ''}
-                      onClick={() => settings({ paper: 'letter' })}
+                      onClick={() => sheetSettings({ paper: 'letter' })}
                     >
                       <span className="paper-mini" />
                       <strong>US Letter</strong>
@@ -3677,21 +3655,7 @@ export default function App() {
                     </button>
                     <button
                       className={project.settings.paper === 'a4' ? 'chosen' : ''}
-                      onClick={() =>
-                        settings({
-                          paper: 'a4',
-                          ...(project.settings.profile === 'seven'
-                            ? {
-                                profile: 'expanded' as const,
-                                gap: 1,
-                                bleed:
-                                  project.settings.bleed > 0
-                                    ? fixedBleedMm({ profile: 'expanded' })
-                                    : 0,
-                              }
-                            : {}),
-                        })
-                      }
+                      onClick={() => sheetSettings({ paper: 'a4' })}
                     >
                       <span className="paper-mini a4" />
                       <strong>A4</strong>
@@ -3721,39 +3685,7 @@ export default function App() {
                     value={project.settings.profile}
                     onChange={(e) => {
                       const profile = e.target.value as Settings['profile'];
-                      settings(
-                        profile === 'seven' || profile === 'eight'
-                          ? {
-                              profile,
-                              width: 63,
-                              height: 88,
-                              gap: profile === 'eight' ? 1 : 0.1,
-                              radius: STANDARD_CARD_RADIUS_MM,
-                              bleed: project.settings.bleed > 0 ? fixedBleedMm({ profile }) : 0,
-                            }
-                          : profile === 'nine'
-                            ? {
-                                profile,
-                                width: 63,
-                                height: 88,
-                                gap: 1,
-                                radius: STANDARD_CARD_RADIUS_MM,
-                                bleed: project.settings.bleed > 0 ? fixedBleedMm({ profile }) : 0,
-                              }
-                            : {
-                                profile,
-                                ...(project.settings.profile === 'seven' ||
-                                project.settings.profile === 'eight'
-                                  ? {
-                                      gap: 1,
-                                      bleed:
-                                        project.settings.bleed > 0
-                                          ? fixedBleedMm({ profile: 'expanded' })
-                                          : 0,
-                                    }
-                                  : {}),
-                              },
-                      );
+                      sheetSettings({ profile });
                       setPage(0);
                     }}
                   >
