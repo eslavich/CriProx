@@ -23,7 +23,7 @@ export type Card = {
 export type Entry = { id: string; card: Card; quantity: number; face: number };
 export type Settings = {
   units: 'mm' | 'in';
-  paper: 'letter' | 'a4';
+  paper: 'letter' | 'a4' | 'tabloid';
   machine: 'maker' | 'explore' | 'joy-xtra' | 'manual';
   profile: 'expanded' | 'seven' | 'eight' | 'nine';
   width: number;

@@ -7,6 +7,7 @@ import {
   buildBackAlignmentPdfs,
   buildRegisteredBackPdf,
   buildRegisteredPdf,
+  captureProfile,
   mirroredBackSheet,
   registeredOutputFrame,
 } from '../src/lib/registered-pdf';
@@ -519,4 +520,25 @@ test('capture rejects scaling, missing/rearranged slots, filled gaps and absent 
     fixture(1, false, true, true),
   ])
     assert.throws(() => detectTemplate(f.data, f.w, f.h, 215.9, 279.4, DEFAULT_SETTINGS));
+});
+test('Tabloid projects use Tabloid pages for alignment sheets and the uncaptured preview', async () => {
+  const settings = { ...DEFAULT_SETTINGS, paper: 'tabloid' as const },
+    pages = await buildBackAlignmentPdfs({
+      version: 1,
+      name: 'Tabloid alignment test',
+      entries: [],
+      settings,
+    }),
+    front = await PDFDocument.load(pages.front);
+  assert.ok(Math.abs(front.getPage(0).getWidth() - 792) < 0.001);
+  assert.ok(Math.abs(front.getPage(0).getHeight() - 1224) < 0.001);
+  assert.deepEqual(sheetPreviewFrame(settings).paper, { w: 279.4, h: 431.8 });
+});
+test('a capture of the wrong size for Tabloid paper asks for a Tabloid page', async () => {
+  const letter = await PDFDocument.create();
+  letter.addPage([612, 792]);
+  await assert.rejects(
+    captureProfile(await letter.save(), { ...DEFAULT_SETTINGS, paper: 'tabloid' as const }, 'x'),
+    /Capture a portrait Tabloid \(11 × 17 in\) page/,
+  );
 });

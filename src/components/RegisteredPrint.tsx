@@ -37,7 +37,7 @@ import UpscalingControls from './UpscalingControls';
 import ArtworkTrimControl from './ArtworkTrimControl';
 import PdfPagePreview from './PdfPagePreview';
 import PrintSection from './PrintSection';
-import { paperWorkflow } from '../lib/paper-workflow';
+import { PAPER_SIZES, paperWorkflow } from '../lib/paper-workflow';
 import { doubleSidedCardCount, needsSharedCardBack } from '../lib/entries';
 import { usesMpcTrim } from '../lib/artwork';
 import {
@@ -494,8 +494,7 @@ export default function RegisteredPrint({
           <div>
             <strong>{manualNine ? '9-card cutting sheet' : 'Reusable cut template'}</strong>
             <span>
-              {full.placements.length} fixed slots ·{' '}
-              {project.settings.paper === 'letter' ? 'US Letter' : 'A4'} ·{' '}
+              {full.placements.length} fixed slots · {PAPER_SIZES[project.settings.paper].name} ·{' '}
               {formatDimensions(
                 project.settings.width,
                 project.settings.height,

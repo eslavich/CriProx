@@ -1,3 +1,4 @@
+import { PAPER_SIZES } from './paper-workflow';
 import { manualCutPlacement } from './manual-cut';
 import { registeredOutputFrame } from './registered-pdf';
 import { fullTemplate, PT_PER_MM, registrationKey, type RegistrationProfile } from './registration';
@@ -38,7 +39,7 @@ export function sheetPreviewFrame(settings: Settings, profile?: RegistrationProf
   }
   // A registered export needs a capture. Keep the uncaptured artwork and marks
   // within the output page, with the same slot geometry as the eventual export.
-  const paper = settings.paper === 'letter' ? { w: 215.9, h: 279.4 } : { w: 210, h: 297 };
+  const paper = { w: PAPER_SIZES[settings.paper].width, h: PAPER_SIZES[settings.paper].height };
   const full = fullTemplate(settings);
   return {
     paper,

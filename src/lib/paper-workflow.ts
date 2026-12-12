@@ -1,5 +1,26 @@
 import type { Settings } from './types';
 
+export const PAPER_SIZES: Record<
+  Settings['paper'],
+  { width: number; height: number; name: string; shortName: string; filenameLabel: string }
+> = {
+  letter: {
+    width: 215.9,
+    height: 279.4,
+    name: 'US Letter',
+    shortName: 'Letter',
+    filenameLabel: 'US-Letter',
+  },
+  a4: { width: 210, height: 297, name: 'A4', shortName: 'A4', filenameLabel: 'A4' },
+  tabloid: {
+    width: 279.4,
+    height: 431.8,
+    name: 'Tabloid (11 × 17 in)',
+    shortName: 'Tabloid',
+    filenameLabel: 'Tabloid',
+  },
+};
+
 export function availableSheetProfiles(settings: Pick<Settings, 'paper' | 'machine'>) {
   const profiles: Settings['profile'][] = [];
   if (settings.machine !== 'manual') profiles.push('expanded');
@@ -12,7 +33,7 @@ export function availableSheetProfiles(settings: Pick<Settings, 'paper' | 'machi
 }
 
 export function paperWorkflow(settings: Pick<Settings, 'paper' | 'profile'>) {
-  const outputPaper = settings.paper === 'letter' ? 'US Letter' : 'A4';
+  const outputPaper = PAPER_SIZES[settings.paper].name;
   if (settings.profile === 'nine')
     return {
       outputPaper,

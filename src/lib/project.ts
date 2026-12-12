@@ -58,7 +58,7 @@ export function validateProject(value: unknown): Project {
   s.upscaleBackend ??= 'built-in';
   if (
     !['mm', 'in'].includes(s.units) ||
-    !['letter', 'a4'].includes(s.paper) ||
+    !['letter', 'a4', 'tabloid'].includes(s.paper) ||
     !['maker', 'explore', 'joy-xtra', 'manual'].includes(s.machine) ||
     !['expanded', 'seven', 'eight', 'nine'].includes(s.profile) ||
     !PRINT_DPI_OPTIONS.includes(s.dpi) ||

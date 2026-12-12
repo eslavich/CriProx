@@ -1,4 +1,5 @@
 import { grid } from './layout';
+import { PAPER_SIZES } from './paper-workflow';
 import type { Project, Settings } from './types';
 
 /** Keep names readable while avoiding path separators and Windows reserved names. */
@@ -19,7 +20,7 @@ export function filenameStem(name: string, fallback = 'CriProx') {
 }
 
 export function layoutFilenameStem(settings: Settings) {
-  return `${settings.paper === 'letter' ? 'US-Letter' : 'A4'}-${grid(settings).capacity}-card`;
+  return `${PAPER_SIZES[settings.paper].filenameLabel}-${grid(settings).capacity}-card`;
 }
 
 /** Reusable templates describe every setting that changes their cut geometry. */
