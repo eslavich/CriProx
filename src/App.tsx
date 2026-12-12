@@ -103,7 +103,12 @@ import { validateProject } from './lib/project';
 import sampleCards from './sample.json';
 import { formatDimensions } from './lib/units';
 import { mpcArtworkAsCard, mpcArtworkType } from './lib/mpc';
-import { availableSheetProfiles, paperWorkflow } from './lib/paper-workflow';
+import {
+  availableSheetProfiles,
+  PAPER_SIZES,
+  paperWorkflow,
+  supportsRegisteredLayouts,
+} from './lib/paper-workflow';
 import { manualCutLineBounds } from './lib/manual-cut';
 import { manualGuideDashMm, manualGuidePathsByKind, manualGuideWidthMm } from './lib/cut-guides';
 import {
@@ -3652,7 +3657,13 @@ export default function App() {
                     >
                       <span className="paper-mini" />
                       <strong>US Letter</strong>
-                      <small>{formatDimensions(215.9, 279.4, project.settings.units)}</small>
+                      <small>
+                        {formatDimensions(
+                          PAPER_SIZES.letter.width,
+                          PAPER_SIZES.letter.height,
+                          project.settings.units,
+                        )}
+                      </small>
                       {project.settings.paper === 'letter' && <CheckCircle2 size={13} />}
                     </button>
                     <button
@@ -3661,18 +3672,29 @@ export default function App() {
                     >
                       <span className="paper-mini a4" />
                       <strong>A4</strong>
-                      <small>{formatDimensions(210, 297, project.settings.units)}</small>
+                      <small>
+                        {formatDimensions(
+                          PAPER_SIZES.a4.width,
+                          PAPER_SIZES.a4.height,
+                          project.settings.units,
+                        )}
+                      </small>
                       {project.settings.paper === 'a4' && <CheckCircle2 size={13} />}
                     </button>
-                    {(project.settings.machine === 'maker' ||
-                      project.settings.machine === 'explore') && (
+                    {supportsRegisteredLayouts(project.settings.machine) && (
                       <button
                         className={project.settings.paper === 'tabloid' ? 'chosen' : ''}
                         onClick={() => sheetSettings({ paper: 'tabloid' })}
                       >
                         <span className="paper-mini tabloid" />
                         <strong>Tabloid</strong>
-                        <small>{formatDimensions(279.4, 431.8, project.settings.units)}</small>
+                        <small>
+                          {formatDimensions(
+                            PAPER_SIZES.tabloid.width,
+                            PAPER_SIZES.tabloid.height,
+                            project.settings.units,
+                          )}
+                        </small>
                         {project.settings.paper === 'tabloid' && <CheckCircle2 size={13} />}
                       </button>
                     )}

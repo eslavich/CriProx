@@ -1,5 +1,5 @@
 import { validateProject } from './project';
-import { availableSheetProfiles } from './paper-workflow';
+import { availableSheetProfiles, supportsRegisteredLayouts } from './paper-workflow';
 import {
   DEFAULT_SETTINGS,
   fixedBleedMm,
@@ -54,18 +54,12 @@ export function defaultSettingsIssue(
   }
 }
 
-/**
- * Keep dependent paper, layout, and card geometry choices valid. Tabloid moves
- * to US Letter for machines without Tabloid support, then an unavailable layout
- * becomes the first layout available for the paper and cutting method.
- */
 export function updateSheetSettings(settings: Settings, patch: Partial<Settings>): Settings {
   const next = { ...settings, ...patch };
   if (patch.machine || patch.paper || patch.profile) {
-    if (next.paper === 'tabloid' && next.machine !== 'maker' && next.machine !== 'explore')
-      next.paper = 'letter';
-    if (!availableSheetProfiles(next).includes(next.profile))
-      next.profile = availableSheetProfiles(next)[0];
+    if (next.paper === 'tabloid' && !supportsRegisteredLayouts(next.machine)) next.paper = 'letter';
+    const availableProfiles = availableSheetProfiles(next);
+    if (!availableProfiles.includes(next.profile)) next.profile = availableProfiles[0];
     if (next.profile !== 'expanded') {
       next.width = 63;
       next.height = 88;

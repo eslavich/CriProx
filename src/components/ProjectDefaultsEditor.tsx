@@ -3,7 +3,7 @@ import type { CardFace, Settings } from '../lib/types';
 import { PRINT_DPI_OPTIONS, BACK_OUTER_BLEED_MM, fixedBleedMm } from '../lib/types';
 import type { ProjectDefaults, DefaultSettingsGroup } from '../lib/project-defaults';
 import { updateSheetSettings } from '../lib/project-defaults';
-import { availableSheetProfiles } from '../lib/paper-workflow';
+import { availableSheetProfiles, supportsRegisteredLayouts } from '../lib/paper-workflow';
 import { grid } from '../lib/layout';
 import FrontBleedControl from './FrontBleedControl';
 import UpscalingControls from './UpscalingControls';
@@ -160,7 +160,7 @@ export default function ProjectDefaultsEditor({
             {select('paper', 'Paper size', [
               { value: 'letter', label: 'US Letter' },
               { value: 'a4', label: 'A4' },
-              ...(s.machine === 'maker' || s.machine === 'explore'
+              ...(supportsRegisteredLayouts(s.machine)
                 ? [{ value: 'tabloid' as const, label: 'Tabloid (11 × 17 in)' }]
                 : []),
             ])}

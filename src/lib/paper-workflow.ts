@@ -21,8 +21,12 @@ export const PAPER_SIZES: Record<
   },
 };
 
+export function supportsRegisteredLayouts(machine: Settings['machine']) {
+  return machine === 'maker' || machine === 'explore';
+}
+
 export function availableSheetProfiles(settings: Pick<Settings, 'paper' | 'machine'>) {
-  const registered = settings.machine === 'maker' || settings.machine === 'explore';
+  const registered = supportsRegisteredLayouts(settings.machine);
   if (settings.paper === 'tabloid') return registered ? (['twelve'] as Settings['profile'][]) : [];
   const profiles: Settings['profile'][] = [];
   if (settings.machine !== 'manual') profiles.push('expanded');

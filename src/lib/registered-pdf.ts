@@ -149,7 +149,8 @@ export function registeredOutputFrame(
 ): OutputFrame {
   if (settings.profile === 'eight') {
     const frame = profile.outputFrame,
-      paper = [PAPER_SIZES[settings.paper].width, PAPER_SIZES[settings.paper].height];
+      paperSize = PAPER_SIZES[settings.paper],
+      paper = [paperSize.width, paperSize.height];
     if (
       !frame ||
       Math.abs(frame.pageWidthPt - paper[0] * PT_PER_MM) > 0.01 ||
@@ -379,9 +380,8 @@ export async function buildRegisteredBackPdf(
 }
 async function buildAlignmentPage(project: Project, back: boolean): Promise<Uint8Array> {
   const output = await PDFDocument.create(),
-    paper = [PAPER_SIZES[project.settings.paper].width, PAPER_SIZES[project.settings.paper].height],
-    pageWidthMm = paper[0],
-    pageHeightMm = paper[1],
+    pageWidthMm = PAPER_SIZES[project.settings.paper].width,
+    pageHeightMm = PAPER_SIZES[project.settings.paper].height,
     page = output.addPage([pageWidthMm * PT_PER_MM, pageHeightMm * PT_PER_MM]),
     regular = await output.embedFont(StandardFonts.Helvetica),
     bold = await output.embedFont(StandardFonts.HelveticaBold),
