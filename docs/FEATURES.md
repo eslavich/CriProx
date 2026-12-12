@@ -122,7 +122,7 @@ print it from a dedicated PDF application, and reuse the matching saved Design S
 - Capture checks tolerate a narrow compression fringe around solid magenta edges in Windows
   Print to PDF captures. Card sizes, the complete slot pattern, surrounding marks, and the output
   paper fit are still verified; enlarged or shrunken templates are rejected.
-- The desktop app stores verified six-cut, seven-cut, and eight-cut captures as PDFs at the root of the selected
+- The desktop app stores verified six-cut, seven-cut, eight-cut, and twelve-cut captures as PDFs at the root of the selected
   CriProx project library and loads them automatically whenever their exact cut geometry is selected.
   Existing captures in local app storage are copied into the library on first use.
 - CriProx preserves captured marks; it does not generate or imitate them.
