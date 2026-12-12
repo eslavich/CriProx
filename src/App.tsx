@@ -3664,6 +3664,18 @@ export default function App() {
                       <small>{formatDimensions(210, 297, project.settings.units)}</small>
                       {project.settings.paper === 'a4' && <CheckCircle2 size={13} />}
                     </button>
+                    {(project.settings.machine === 'maker' ||
+                      project.settings.machine === 'explore') && (
+                      <button
+                        className={project.settings.paper === 'tabloid' ? 'chosen' : ''}
+                        onClick={() => sheetSettings({ paper: 'tabloid' })}
+                      >
+                        <span className="paper-mini tabloid" />
+                        <strong>Tabloid</strong>
+                        <small>{formatDimensions(279.4, 431.8, project.settings.units)}</small>
+                        {project.settings.paper === 'tabloid' && <CheckCircle2 size={13} />}
+                      </button>
+                    )}
                   </div>
                 </div>
                 <div className="setting-group unit-setting">
@@ -3699,7 +3711,9 @@ export default function App() {
                             ? '7 cards · Print and Cut · Experimental'
                             : profile === 'eight'
                               ? '8 cards · Print and Cut · Experimental'
-                              : `9 cards · ${project.settings.machine === 'manual' ? 'Manual cutting' : 'Manual Alignment · Experimental'}`}
+                              : profile === 'twelve'
+                                ? '12 cards · Print and Cut · Experimental'
+                                : `9 cards · ${project.settings.machine === 'manual' ? 'Manual cutting' : 'Manual Alignment · Experimental'}`}
                       </option>
                     ))}
                   </select>
@@ -3708,11 +3722,13 @@ export default function App() {
                       ? `${formatDimensions(189.2, 214.2, project.settings.units)} 2–3–2 layout. Choose Tabloid in Design Space, then US Letter at 100% in the system print dialog.`
                       : project.settings.profile === 'eight'
                         ? `${formatDimensions(177, 255, project.settings.units)} 2×4 landscape-card layout with 1 mm gaps. Capture a portrait Tabloid PDF; CriProx reframes its marks onto ${paperWorkflow(project.settings).outputPaper} at 100% / Actual size.`
-                        : project.settings.profile === 'nine'
-                          ? project.settings.machine === 'manual'
-                            ? `${formatDimensions(191, 266, project.settings.units)} 3×3 layout. Set cut guides below, then print the PDF at 100%.`
-                            : `${formatDimensions(191, 266, project.settings.units)} 3×3 layout. Print the PDF at 100%, then use the matched Basic Cut PNG with manual mat placement.`
-                          : `${formatDimensions(180, 220, project.settings.units)} candidate area. Choose Tabloid (11 × 17 in) in Design Space, then ${paperWorkflow(project.settings).systemPaper} at 100% / Actual size in the system print dialog.`}
+                        : project.settings.profile === 'twelve'
+                          ? `${formatDimensions(191, 355, project.settings.units)} 3×4 layout. Choose Tabloid (11 × 17 in) in Design Space and in the print dialog, then print the PDF on Tabloid paper at 100% / Actual size.`
+                          : project.settings.profile === 'nine'
+                            ? project.settings.machine === 'manual'
+                              ? `${formatDimensions(191, 266, project.settings.units)} 3×3 layout. Set cut guides below, then print the PDF at 100%.`
+                              : `${formatDimensions(191, 266, project.settings.units)} 3×3 layout. Print the PDF at 100%, then use the matched Basic Cut PNG with manual mat placement.`
+                            : `${formatDimensions(180, 220, project.settings.units)} candidate area. Choose Tabloid (11 × 17 in) in Design Space, then ${paperWorkflow(project.settings).systemPaper} at 100% / Actual size in the system print dialog.`}
                   </p>
                 </div>
                 {project.settings.machine === 'manual' && (

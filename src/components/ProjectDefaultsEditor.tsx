@@ -160,6 +160,9 @@ export default function ProjectDefaultsEditor({
             {select('paper', 'Paper size', [
               { value: 'letter', label: 'US Letter' },
               { value: 'a4', label: 'A4' },
+              ...(s.machine === 'maker' || s.machine === 'explore'
+                ? [{ value: 'tabloid' as const, label: 'Tabloid (11 × 17 in)' }]
+                : []),
             ])}
             {select(
               'profile',
@@ -173,9 +176,11 @@ export default function ProjectDefaultsEditor({
                       ? '7 cards · experimental'
                       : profile === 'eight'
                         ? '8 cards · experimental'
-                        : s.machine === 'manual'
-                          ? '9 cards · manual cutting'
-                          : '9 cards · manual alignment',
+                        : profile === 'twelve'
+                          ? '12 cards · experimental'
+                          : s.machine === 'manual'
+                            ? '9 cards · manual cutting'
+                            : '9 cards · manual alignment',
               })),
             )}
             {select('units', 'Display units', [
