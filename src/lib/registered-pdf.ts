@@ -1,3 +1,4 @@
+import { PAPER_SIZES } from './paper-workflow';
 import { PDFDocument, PrintScaling, rgb, StandardFonts } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist';
 import { backBleedMm, backOuterBleedMm, frontBleedMm, type Project, type Settings } from './types';
@@ -67,12 +68,9 @@ export async function captureProfile(
     size = page.getSize(),
     crop = page.getCropBox(),
     media = page.getMediaBox();
-  const tabloidCapture = settings.profile === 'eight',
-    expected = tabloidCapture
-      ? [279.4, 431.8]
-      : settings.paper === 'letter'
-        ? [215.9, 279.4]
-        : [210, 297];
+  const reframesTabloidCapture = settings.profile === 'eight',
+    capturePaper = reframesTabloidCapture ? PAPER_SIZES.tabloid : PAPER_SIZES[settings.paper],
+    expected = [capturePaper.width, capturePaper.height];
   if (
     page.getRotation().angle !== 0 ||
     crop.x !== 0 ||
@@ -88,7 +86,7 @@ export async function captureProfile(
     Math.abs(size.height / PT_PER_MM - expected[1]) > 0.5
   )
     throw new Error(
-      `Wrong paper size. Capture a portrait ${tabloidCapture ? 'Tabloid (11 × 17 in)' : settings.paper === 'letter' ? 'US Letter' : 'A4'} page without cropping.`,
+      `Wrong paper size. Capture a portrait ${capturePaper.name} page without cropping.`,
     );
   const pdfjs = await pdfRenderer();
   const task = pdfjs.getDocument({ data: pdf.slice() });
@@ -111,7 +109,7 @@ export async function captureProfile(
       size.height / PT_PER_MM,
       settings,
     );
-    const outputFrame = tabloidCapture
+    const outputFrame = reframesTabloidCapture
       ? fitTabloidCaptureToPaper(
           settings.paper,
           size.width,
@@ -151,7 +149,8 @@ export function registeredOutputFrame(
 ): OutputFrame {
   if (settings.profile === 'eight') {
     const frame = profile.outputFrame,
-      paper = settings.paper === 'letter' ? [215.9, 279.4] : [210, 297];
+      paperSize = PAPER_SIZES[settings.paper],
+      paper = [paperSize.width, paperSize.height];
     if (
       !frame ||
       Math.abs(frame.pageWidthPt - paper[0] * PT_PER_MM) > 0.01 ||
@@ -168,7 +167,7 @@ export function registeredOutputFrame(
       ].every(Number.isFinite)
     )
       throw new Error(
-        `This eight-card template needs a validated Tabloid-to-${settings.paper === 'letter' ? 'Letter' : 'A4'} capture. Import the original PDF again.`,
+        `This eight-card template needs a validated Tabloid-to-${PAPER_SIZES[settings.paper].shortName} capture. Import the original PDF again.`,
       );
     return frame;
   }
@@ -381,9 +380,8 @@ export async function buildRegisteredBackPdf(
 }
 async function buildAlignmentPage(project: Project, back: boolean): Promise<Uint8Array> {
   const output = await PDFDocument.create(),
-    paper = project.settings.paper === 'letter' ? [215.9, 279.4] : [210, 297],
-    pageWidthMm = paper[0],
-    pageHeightMm = paper[1],
+    pageWidthMm = PAPER_SIZES[project.settings.paper].width,
+    pageHeightMm = PAPER_SIZES[project.settings.paper].height,
     page = output.addPage([pageWidthMm * PT_PER_MM, pageHeightMm * PT_PER_MM]),
     regular = await output.embedFont(StandardFonts.Helvetica),
     bold = await output.embedFont(StandardFonts.HelveticaBold),

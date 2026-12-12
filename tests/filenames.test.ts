@@ -129,3 +129,11 @@ test('user names are safe, bounded, and preserve international letters', () => {
   assert.equal(filenameStem('x'.repeat(200)).length, 80);
   assert.ok(new TextEncoder().encode(filenameStem('界'.repeat(200))).length <= 80);
 });
+
+test('Tabloid exports name the Tabloid paper', () => {
+  const tabloid = { ...project, settings: { ...DEFAULT_SETTINGS, paper: 'tabloid' as const } };
+  assert.equal(
+    exportFilename(tabloid, 'cards', 'pdf'),
+    'My-Commander-Deck-2026-Tabloid-6-card-cards.pdf',
+  );
+});

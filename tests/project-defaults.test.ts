@@ -7,12 +7,13 @@ import {
   projectFromDefaults,
   sheetSettingsMatch,
   projectDefaultsMatch,
-  updateDefaultSettings,
+  updateSheetSettings,
   defaultSettingsIssue,
   validateProjectDefaults,
   withManualGuideDefaults,
   withSheetSettingsDefaults,
 } from '../src/lib/project-defaults';
+import { registrationKey } from '../src/lib/registration';
 import { DEFAULT_SETTINGS, type CardFace, type Project } from '../src/lib/types';
 import { validateProject } from '../src/lib/project';
 
@@ -252,32 +253,29 @@ test('factory reset clears upscaling choices and shared artwork', () => {
 });
 
 test('editing defaults keeps dependent machine, paper, and layout choices valid', () => {
-  const seven = updateDefaultSettings(DEFAULT_SETTINGS, { profile: 'seven' });
+  const seven = updateSheetSettings(DEFAULT_SETTINGS, { profile: 'seven' });
   assert.equal(seven.gap, 0.1);
   assert.equal(seven.bleed, 0.05);
   assert.equal(validateProjectDefaults({ version: 1, settings: seven }).settings.profile, 'seven');
   for (const patch of [{ paper: 'a4' as const }, { machine: 'joy-xtra' as const }]) {
-    const updated = updateDefaultSettings(seven, patch);
+    const updated = updateSheetSettings(seven, patch);
     assert.equal(updated.profile, 'expanded');
     assert.equal(updated.gap, 1);
     assert.equal(updated.bleed, 0.5);
     assert.doesNotThrow(() => validateProjectDefaults({ version: 1, settings: updated }));
   }
-  const manual = updateDefaultSettings(seven, { machine: 'manual' });
+  const manual = updateSheetSettings(seven, { machine: 'manual' });
   assert.equal(manual.profile, 'nine');
   assert.deepEqual([manual.width, manual.height, manual.gap, manual.radius], [63, 88, 1, 2.5]);
   assert.doesNotThrow(() => validateProjectDefaults({ version: 1, settings: manual }));
-  assert.equal(updateDefaultSettings(manual, { machine: 'maker' }).profile, 'nine');
+  assert.equal(updateSheetSettings(manual, { machine: 'maker' }).profile, 'nine');
+  assert.equal(updateSheetSettings(DEFAULT_SETTINGS, { backPrintMode: 'duplex' }).backRotation, 0);
   assert.equal(
-    updateDefaultSettings(DEFAULT_SETTINGS, { backPrintMode: 'duplex' }).backRotation,
-    0,
-  );
-  assert.equal(
-    updateDefaultSettings(DEFAULT_SETTINGS, { backPrintMode: 'duplex', backRotation: 180 })
+    updateSheetSettings(DEFAULT_SETTINGS, { backPrintMode: 'duplex', backRotation: 180 })
       .backRotation,
     180,
   );
-  assert.equal(updateDefaultSettings(seven, { bleed: 0, profile: 'eight' }).bleed, 0);
+  assert.equal(updateSheetSettings(seven, { bleed: 0, profile: 'eight' }).bleed, 0);
 });
 
 test('editable alignment values report invalid ranges', () => {
@@ -310,4 +308,37 @@ test('unsaved comparison includes artwork replacement, removal, and all settings
     }),
     false,
   );
+});
+
+test('sheet setting changes repair Tabloid paper and the twelve-card layout', () => {
+  const tabloid = updateSheetSettings(DEFAULT_SETTINGS, { paper: 'tabloid' });
+  assert.equal(tabloid.profile, 'twelve');
+  assert.deepEqual(
+    [tabloid.width, tabloid.height, tabloid.gap, tabloid.radius, tabloid.bleed],
+    [63, 88, 1, 2.5, 0.5],
+  );
+  const manual = updateSheetSettings(tabloid, {
+    machine: 'manual',
+    manualCutCorrectionX: 0,
+    manualCutCorrectionY: 0,
+  });
+  assert.equal(manual.paper, 'letter');
+  assert.equal(manual.profile, 'nine');
+  const joy = updateSheetSettings({ ...tabloid, machine: 'explore' }, { machine: 'joy-xtra' });
+  assert.equal(joy.paper, 'letter');
+  assert.equal(joy.profile, 'expanded');
+  const a4 = updateSheetSettings(tabloid, { paper: 'a4' });
+  assert.equal(a4.paper, 'a4');
+  assert.equal(a4.profile, 'expanded');
+  const backToTabloid = updateSheetSettings(updateSheetSettings(tabloid, { paper: 'letter' }), {
+    paper: 'tabloid',
+  });
+  assert.equal(registrationKey(backToTabloid), registrationKey(tabloid));
+  assert.equal(
+    updateSheetSettings({ ...DEFAULT_SETTINGS, profile: 'eight', gap: 1 }, { machine: 'joy-xtra' })
+      .profile,
+    'expanded',
+  );
+  for (const settings of [tabloid, manual, joy, a4, backToTabloid])
+    assert.doesNotThrow(() => validateProjectDefaults({ version: 1, settings }));
 });

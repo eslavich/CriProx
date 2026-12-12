@@ -2,8 +2,8 @@ import { useEffect, useId, useState } from 'react';
 import type { CardFace, Settings } from '../lib/types';
 import { PRINT_DPI_OPTIONS, BACK_OUTER_BLEED_MM, fixedBleedMm } from '../lib/types';
 import type { ProjectDefaults, DefaultSettingsGroup } from '../lib/project-defaults';
-import { updateDefaultSettings } from '../lib/project-defaults';
-import { availableSheetProfiles } from '../lib/paper-workflow';
+import { updateSheetSettings } from '../lib/project-defaults';
+import { availableSheetProfiles, supportsRegisteredLayouts } from '../lib/paper-workflow';
 import { grid } from '../lib/layout';
 import FrontBleedControl from './FrontBleedControl';
 import UpscalingControls from './UpscalingControls';
@@ -93,7 +93,7 @@ export default function ProjectDefaultsEditor({
   const id = useId(),
     s = draft.settings;
   const patch = (patch: Partial<Settings>) =>
-    change({ ...draft, settings: updateDefaultSettings(s, patch) });
+    change({ ...draft, settings: updateSheetSettings(s, patch) });
   useEffect(() => {
     let active = true;
     void window.criprox?.upscayl
@@ -160,6 +160,9 @@ export default function ProjectDefaultsEditor({
             {select('paper', 'Paper size', [
               { value: 'letter', label: 'US Letter' },
               { value: 'a4', label: 'A4' },
+              ...(supportsRegisteredLayouts(s.machine)
+                ? [{ value: 'tabloid' as const, label: 'Tabloid (11 × 17 in)' }]
+                : []),
             ])}
             {select(
               'profile',
@@ -173,9 +176,11 @@ export default function ProjectDefaultsEditor({
                       ? '7 cards · experimental'
                       : profile === 'eight'
                         ? '8 cards · experimental'
-                        : s.machine === 'manual'
-                          ? '9 cards · manual cutting'
-                          : '9 cards · manual alignment',
+                        : profile === 'twelve'
+                          ? '12 cards · experimental'
+                          : s.machine === 'manual'
+                            ? '9 cards · manual cutting'
+                            : '9 cards · manual alignment',
               })),
             )}
             {select('units', 'Display units', [

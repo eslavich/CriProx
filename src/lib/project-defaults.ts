@@ -1,5 +1,5 @@
 import { validateProject } from './project';
-import { availableSheetProfiles } from './paper-workflow';
+import { availableSheetProfiles, supportsRegisteredLayouts } from './paper-workflow';
 import {
   DEFAULT_SETTINGS,
   fixedBleedMm,
@@ -54,12 +54,12 @@ export function defaultSettingsIssue(
   }
 }
 
-/** Keep dependent layout choices valid while editing defaults. */
-export function updateDefaultSettings(settings: Settings, patch: Partial<Settings>): Settings {
+export function updateSheetSettings(settings: Settings, patch: Partial<Settings>): Settings {
   const next = { ...settings, ...patch };
   if (patch.machine || patch.paper || patch.profile) {
-    if (!availableSheetProfiles(next).includes(next.profile))
-      next.profile = next.machine === 'manual' ? 'nine' : 'expanded';
+    if (next.paper === 'tabloid' && !supportsRegisteredLayouts(next.machine)) next.paper = 'letter';
+    const availableProfiles = availableSheetProfiles(next);
+    if (!availableProfiles.includes(next.profile)) next.profile = availableProfiles[0];
     if (next.profile !== 'expanded') {
       next.width = 63;
       next.height = 88;

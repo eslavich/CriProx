@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const MAX_TEMPLATE_BYTES = 25_000_000;
 const templateIdPattern = /^CP-[A-F0-9]{8}$/;
-const supportedSlotCounts = new Set([6, 7, 8]);
+const supportedSlotCounts = new Set([6, 7, 8, 12]);
 const readOnlyNoFollow = fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW;
 
 function assertTemplateIdentity(templateId, slotCount) {
@@ -13,7 +13,7 @@ function assertTemplateIdentity(templateId, slotCount) {
     throw new Error('Invalid registration template identifier.');
   if (!Number.isInteger(slotCount) || !supportedSlotCounts.has(slotCount))
     throw new Error(
-      'Only six-card, seven-card, and eight-card registration templates are supported.',
+      'Only six-card, seven-card, eight-card, and twelve-card registration templates are supported.',
     );
   return { templateId, slotCount };
 }

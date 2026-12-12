@@ -1,3 +1,4 @@
+import { PAPER_SIZES } from './paper-workflow';
 import { PDFDocument, PrintScaling, rgb, StandardFonts } from 'pdf-lib';
 import { renderSheet } from './export';
 import { mmToPx, type Sheet } from './layout';
@@ -36,9 +37,8 @@ export function manualCutCorrectionFileTag(
 }
 
 export function manualCutPaper(settings: Pick<Settings, 'paper'>) {
-  return settings.paper === 'letter'
-    ? { width: 215.9, height: 279.4, name: 'US Letter' }
-    : { width: 210, height: 297, name: 'A4' };
+  const paper = PAPER_SIZES[settings.paper];
+  return { width: paper.width, height: paper.height, name: paper.name };
 }
 
 export function manualCutPlacement(settings: Settings, back = false) {

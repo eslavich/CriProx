@@ -37,7 +37,7 @@ import UpscalingControls from './UpscalingControls';
 import ArtworkTrimControl from './ArtworkTrimControl';
 import PdfPagePreview from './PdfPagePreview';
 import PrintSection from './PrintSection';
-import { paperWorkflow } from '../lib/paper-workflow';
+import { PAPER_SIZES, paperWorkflow } from '../lib/paper-workflow';
 import { doubleSidedCardCount, needsSharedCardBack } from '../lib/entries';
 import { usesMpcTrim } from '../lib/artwork';
 import {
@@ -494,8 +494,7 @@ export default function RegisteredPrint({
           <div>
             <strong>{manualNine ? '9-card cutting sheet' : 'Reusable cut template'}</strong>
             <span>
-              {full.placements.length} fixed slots ·{' '}
-              {project.settings.paper === 'letter' ? 'US Letter' : 'A4'} ·{' '}
+              {full.placements.length} fixed slots · {PAPER_SIZES[project.settings.paper].name} ·{' '}
               {formatDimensions(
                 project.settings.width,
                 project.settings.height,
@@ -1151,7 +1150,7 @@ export default function RegisteredPrint({
                       {formatDimensions(full.width, full.height, project.settings.units)}
                     </strong>
                     . Save the project as <strong>{templateName}</strong>.
-                    {printPaper.usesTabloidSetup && (
+                    {(printPaper.usesTabloidSetup || printPaper.printsOnTabloid) && (
                       <>
                         {' '}
                         Before Make, choose <strong>{printPaper.designSpacePaper}</strong> as the
@@ -1190,6 +1189,12 @@ export default function RegisteredPrint({
                         <strong>one-page portrait Tabloid PDF at 100% / Actual size</strong> with
                         all four sensor marks. CriProx will check the complete marked area and
                         reframe it onto {printPaper.outputPaper} without scaling.
+                      </>
+                    ) : printPaper.printsOnTabloid ? (
+                      <>
+                        keep the printer paper on <strong>Tabloid (11 × 17 in)</strong>. Save a{' '}
+                        <strong>one-page portrait Tabloid PDF at 100% / Actual size</strong> with
+                        all four sensor marks.
                       </>
                     ) : printPaper.usesTabloidSetup ? (
                       <>
@@ -1251,6 +1256,12 @@ export default function RegisteredPrint({
                       <>
                         The exported pages are <strong>{printPaper.outputPaper}</strong>, with the
                         captured marks and card positions moved together.{' '}
+                      </>
+                    )}
+                    {printPaper.printsOnTabloid && (
+                      <>
+                        Load <strong>Tabloid (11 × 17 in)</strong> paper and choose Tabloid in the
+                        print dialog. Use a 12 × 24 in mat for the cut.{' '}
                       </>
                     )}
                     Print at <strong>100% / Actual size</strong>, with no fit, shrink, headers, or
@@ -1458,7 +1469,7 @@ export default function RegisteredPrint({
               ? 'Print one sheet at actual size and check its dimensions before cutting.'
               : 'Test alignment on plain paper before committing card stock.'
             : registrationTemplates
-              ? 'Saved six-cut, seven-cut, and eight-cut templates load automatically for matching layouts.'
+              ? 'Saved six-cut, seven-cut, eight-cut, and twelve-cut templates load automatically for matching layouts.'
               : 'A saved template replaces artwork uploads for each deck.'}
         </span>
         <button className="secondary" disabled={!!busy} onClick={close}>

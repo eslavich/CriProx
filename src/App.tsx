@@ -79,16 +79,12 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import type { Card, Entry, PrintDpi, Project, Settings } from './lib/types';
-import {
-  DEFAULT_SETTINGS,
-  fixedBleedMm,
-  PRINT_DPI_OPTIONS,
-  STANDARD_CARD_RADIUS_MM,
-} from './lib/types';
+import { DEFAULT_SETTINGS, PRINT_DPI_OPTIONS } from './lib/types';
 import {
   FACTORY_PROJECT_DEFAULTS,
   projectFromDefaults,
   sheetSettingsMatch,
+  updateSheetSettings,
   validateProjectDefaults,
   withSheetSettingsDefaults,
   type ProjectDefaults,
@@ -107,7 +103,12 @@ import { validateProject } from './lib/project';
 import sampleCards from './sample.json';
 import { formatDimensions } from './lib/units';
 import { mpcArtworkAsCard, mpcArtworkType } from './lib/mpc';
-import { availableSheetProfiles, paperWorkflow } from './lib/paper-workflow';
+import {
+  availableSheetProfiles,
+  PAPER_SIZES,
+  paperWorkflow,
+  supportsRegisteredLayouts,
+} from './lib/paper-workflow';
 import { manualCutLineBounds } from './lib/manual-cut';
 import { manualGuideDashMm, manualGuidePathsByKind, manualGuideWidthMm } from './lib/cut-guides';
 import {
@@ -1733,7 +1734,9 @@ function ExportModal({
             marks before printing.
           </div>
         )}
-        {(project.settings.profile === 'seven' || project.settings.profile === 'eight') && (
+        {(project.settings.profile === 'seven' ||
+          project.settings.profile === 'eight' ||
+          project.settings.profile === 'twelve') && (
           <div className="warning-box">
             This registered layout is experimental. Confirm one page, all four sensor marks, and a
             measured test cut before using card stock.
@@ -2742,6 +2745,9 @@ export default function App() {
   function settings(patch: Partial<Settings>) {
     setProject((p) => ({ ...p, settings: { ...p.settings, ...patch } }));
   }
+  function sheetSettings(patch: Partial<Settings>) {
+    setProject((p) => ({ ...p, settings: updateSheetSettings(p.settings, patch) }));
+  }
   async function saveSheetSettingsAsDefaults() {
     const next = withSheetSettingsDefaults(projectDefaults, project.settings);
     setSavingSheetDefaults(true);
@@ -3627,31 +3633,10 @@ export default function App() {
                       value={project.settings.machine}
                       onChange={(e) => {
                         const machine = e.target.value as Settings['machine'];
-                        settings({
+                        sheetSettings({
                           machine,
                           ...(machine === 'manual'
-                            ? {
-                                profile: 'nine' as const,
-                                width: 63,
-                                height: 88,
-                                gap: 1,
-                                radius: STANDARD_CARD_RADIUS_MM,
-                                bleed: project.settings.bleed > 0 ? 0.5 : 0,
-                                manualCutCorrectionX: 0,
-                                manualCutCorrectionY: 0,
-                              }
-                            : {}),
-                          ...((project.settings.profile === 'seven' ||
-                            project.settings.profile === 'eight') &&
-                          machine === 'joy-xtra'
-                            ? {
-                                profile: 'expanded' as const,
-                                gap: 1,
-                                bleed:
-                                  project.settings.bleed > 0
-                                    ? fixedBleedMm({ profile: 'expanded' })
-                                    : 0,
-                              }
+                            ? { manualCutCorrectionX: 0, manualCutCorrectionY: 0 }
                             : {}),
                         });
                       }}
@@ -3668,36 +3653,51 @@ export default function App() {
                   <div className="paper-options">
                     <button
                       className={project.settings.paper === 'letter' ? 'chosen' : ''}
-                      onClick={() => settings({ paper: 'letter' })}
+                      onClick={() => sheetSettings({ paper: 'letter' })}
                     >
                       <span className="paper-mini" />
                       <strong>US Letter</strong>
-                      <small>{formatDimensions(215.9, 279.4, project.settings.units)}</small>
+                      <small>
+                        {formatDimensions(
+                          PAPER_SIZES.letter.width,
+                          PAPER_SIZES.letter.height,
+                          project.settings.units,
+                        )}
+                      </small>
                       {project.settings.paper === 'letter' && <CheckCircle2 size={13} />}
                     </button>
                     <button
                       className={project.settings.paper === 'a4' ? 'chosen' : ''}
-                      onClick={() =>
-                        settings({
-                          paper: 'a4',
-                          ...(project.settings.profile === 'seven'
-                            ? {
-                                profile: 'expanded' as const,
-                                gap: 1,
-                                bleed:
-                                  project.settings.bleed > 0
-                                    ? fixedBleedMm({ profile: 'expanded' })
-                                    : 0,
-                              }
-                            : {}),
-                        })
-                      }
+                      onClick={() => sheetSettings({ paper: 'a4' })}
                     >
                       <span className="paper-mini a4" />
                       <strong>A4</strong>
-                      <small>{formatDimensions(210, 297, project.settings.units)}</small>
+                      <small>
+                        {formatDimensions(
+                          PAPER_SIZES.a4.width,
+                          PAPER_SIZES.a4.height,
+                          project.settings.units,
+                        )}
+                      </small>
                       {project.settings.paper === 'a4' && <CheckCircle2 size={13} />}
                     </button>
+                    {supportsRegisteredLayouts(project.settings.machine) && (
+                      <button
+                        className={project.settings.paper === 'tabloid' ? 'chosen' : ''}
+                        onClick={() => sheetSettings({ paper: 'tabloid' })}
+                      >
+                        <span className="paper-mini tabloid" />
+                        <strong>Tabloid</strong>
+                        <small>
+                          {formatDimensions(
+                            PAPER_SIZES.tabloid.width,
+                            PAPER_SIZES.tabloid.height,
+                            project.settings.units,
+                          )}
+                        </small>
+                        {project.settings.paper === 'tabloid' && <CheckCircle2 size={13} />}
+                      </button>
+                    )}
                   </div>
                 </div>
                 <div className="setting-group unit-setting">
@@ -3721,39 +3721,7 @@ export default function App() {
                     value={project.settings.profile}
                     onChange={(e) => {
                       const profile = e.target.value as Settings['profile'];
-                      settings(
-                        profile === 'seven' || profile === 'eight'
-                          ? {
-                              profile,
-                              width: 63,
-                              height: 88,
-                              gap: profile === 'eight' ? 1 : 0.1,
-                              radius: STANDARD_CARD_RADIUS_MM,
-                              bleed: project.settings.bleed > 0 ? fixedBleedMm({ profile }) : 0,
-                            }
-                          : profile === 'nine'
-                            ? {
-                                profile,
-                                width: 63,
-                                height: 88,
-                                gap: 1,
-                                radius: STANDARD_CARD_RADIUS_MM,
-                                bleed: project.settings.bleed > 0 ? fixedBleedMm({ profile }) : 0,
-                              }
-                            : {
-                                profile,
-                                ...(project.settings.profile === 'seven' ||
-                                project.settings.profile === 'eight'
-                                  ? {
-                                      gap: 1,
-                                      bleed:
-                                        project.settings.bleed > 0
-                                          ? fixedBleedMm({ profile: 'expanded' })
-                                          : 0,
-                                    }
-                                  : {}),
-                              },
-                      );
+                      sheetSettings({ profile });
                       setPage(0);
                     }}
                   >
@@ -3765,7 +3733,9 @@ export default function App() {
                             ? '7 cards · Print and Cut · Experimental'
                             : profile === 'eight'
                               ? '8 cards · Print and Cut · Experimental'
-                              : `9 cards · ${project.settings.machine === 'manual' ? 'Manual cutting' : 'Manual Alignment · Experimental'}`}
+                              : profile === 'twelve'
+                                ? '12 cards · Print and Cut · Experimental'
+                                : `9 cards · ${project.settings.machine === 'manual' ? 'Manual cutting' : 'Manual Alignment · Experimental'}`}
                       </option>
                     ))}
                   </select>
@@ -3774,11 +3744,13 @@ export default function App() {
                       ? `${formatDimensions(189.2, 214.2, project.settings.units)} 2–3–2 layout. Choose Tabloid in Design Space, then US Letter at 100% in the system print dialog.`
                       : project.settings.profile === 'eight'
                         ? `${formatDimensions(177, 255, project.settings.units)} 2×4 landscape-card layout with 1 mm gaps. Capture a portrait Tabloid PDF; CriProx reframes its marks onto ${paperWorkflow(project.settings).outputPaper} at 100% / Actual size.`
-                        : project.settings.profile === 'nine'
-                          ? project.settings.machine === 'manual'
-                            ? `${formatDimensions(191, 266, project.settings.units)} 3×3 layout. Set cut guides below, then print the PDF at 100%.`
-                            : `${formatDimensions(191, 266, project.settings.units)} 3×3 layout. Print the PDF at 100%, then use the matched Basic Cut PNG with manual mat placement.`
-                          : `${formatDimensions(180, 220, project.settings.units)} candidate area. Choose Tabloid (11 × 17 in) in Design Space, then ${paperWorkflow(project.settings).systemPaper} at 100% / Actual size in the system print dialog.`}
+                        : project.settings.profile === 'twelve'
+                          ? `${formatDimensions(191, 355, project.settings.units)} 3×4 layout. Choose Tabloid (11 × 17 in) in Design Space and in the print dialog, then print the PDF on Tabloid paper at 100% / Actual size.`
+                          : project.settings.profile === 'nine'
+                            ? project.settings.machine === 'manual'
+                              ? `${formatDimensions(191, 266, project.settings.units)} 3×3 layout. Set cut guides below, then print the PDF at 100%.`
+                              : `${formatDimensions(191, 266, project.settings.units)} 3×3 layout. Print the PDF at 100%, then use the matched Basic Cut PNG with manual mat placement.`
+                            : `${formatDimensions(180, 220, project.settings.units)} candidate area. Choose Tabloid (11 × 17 in) in Design Space, then ${paperWorkflow(project.settings).systemPaper} at 100% / Actual size in the system print dialog.`}
                   </p>
                 </div>
                 {project.settings.machine === 'manual' && (

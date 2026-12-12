@@ -1,3 +1,4 @@
+import { PAPER_SIZES } from './paper-workflow';
 import { grid, layout, type Sheet } from './layout';
 import type { Entry, Settings } from './types';
 export const CAPTURE_COLOR = '#e600c8';
@@ -36,8 +37,8 @@ export function fitTabloidCaptureToPaper(
   templateTopMm: number,
   bounds: ContentBoundsMm,
 ): OutputFrame {
-  const paperWidthMm = paper === 'letter' ? 215.9 : 210,
-    paperHeightMm = paper === 'letter' ? 279.4 : 297,
+  const paperWidthMm = PAPER_SIZES[paper].width,
+    paperHeightMm = PAPER_SIZES[paper].height,
     sourceWidthMm = sourceWidthPt / PT_PER_MM,
     sourceHeightMm = sourceHeightPt / PT_PER_MM,
     width = bounds.right - bounds.left,
@@ -59,7 +60,7 @@ export function fitTabloidCaptureToPaper(
     marginMm = Math.min(marginX, marginY);
   if (marginMm < 1)
     throw new Error(
-      `The complete marked area is ${width.toFixed(2)} × ${height.toFixed(2)} mm and cannot fit ${paper === 'letter' ? 'US Letter' : 'A4'} at actual size with 1 mm clearance.`,
+      `The complete marked area is ${width.toFixed(2)} × ${height.toFixed(2)} mm and cannot fit ${PAPER_SIZES[paper].name} at actual size with 1 mm clearance.`,
     );
   const shiftXmm = marginX - bounds.left,
     shiftYmm = marginY - bounds.top;

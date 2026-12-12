@@ -58,9 +58,9 @@ export function validateProject(value: unknown): Project {
   s.upscaleBackend ??= 'built-in';
   if (
     !['mm', 'in'].includes(s.units) ||
-    !['letter', 'a4'].includes(s.paper) ||
+    !['letter', 'a4', 'tabloid'].includes(s.paper) ||
     !['maker', 'explore', 'joy-xtra', 'manual'].includes(s.machine) ||
-    !['expanded', 'seven', 'eight', 'nine'].includes(s.profile) ||
+    !['expanded', 'seven', 'eight', 'nine', 'twelve'].includes(s.profile) ||
     !PRINT_DPI_OPTIONS.includes(s.dpi) ||
     typeof s.upscaleScryfall !== 'boolean' ||
     !['built-in', 'upscayl'].includes(s.upscaleBackend) ||
@@ -117,6 +117,17 @@ export function validateProject(value: unknown): Project {
   )
     throw new Error(
       'The manual nine-card layout requires 63 × 88 mm cards, 1 mm spacing, and 2.5 mm corners.',
+    );
+  if (
+    s.profile === 'twelve' &&
+    (s.width !== 63 || s.height !== 88 || s.gap !== 1 || s.radius !== STANDARD_CARD_RADIUS_MM)
+  )
+    throw new Error(
+      'The experimental twelve-card layout requires 63 × 88 mm cards, 1 mm spacing, and 2.5 mm corners.',
+    );
+  if (!availableSheetProfiles(s).includes(s.profile))
+    throw new Error(
+      'This sheet layout is not available for the selected paper and cutting method. Tabloid paper requires a Maker or Explore and the twelve-card layout.',
     );
   if (
     p.backArtwork &&
