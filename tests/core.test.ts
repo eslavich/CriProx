@@ -1055,17 +1055,19 @@ test('project validation accepts the twelve-card layout only on Tabloid with fix
   });
   assert.equal(validateProject(project({})).settings.profile, 'twelve');
   assert.equal(validateProject(project({ machine: 'explore' })).settings.machine, 'explore');
-  for (const invalid of [
-    { profile: 'expanded' },
-    { profile: 'nine' },
-    { paper: 'letter' },
-    { paper: 'a4' },
-    { machine: 'joy-xtra' },
-    { width: 64 },
-    { gap: 2 },
-    { radius: 3.5 },
-  ])
-    assert.throws(() => validateProject(project(invalid)), JSON.stringify(invalid));
+  const unavailable = /not available for the selected paper and cutting method/,
+    wrongGeometry = /twelve-card layout requires 63 × 88 mm cards/;
+  for (const [invalid, message] of [
+    [{ profile: 'expanded' }, unavailable],
+    [{ profile: 'nine' }, unavailable],
+    [{ paper: 'letter' }, unavailable],
+    [{ paper: 'a4' }, unavailable],
+    [{ machine: 'joy-xtra' }, unavailable],
+    [{ width: 64 }, wrongGeometry],
+    [{ gap: 2 }, wrongGeometry],
+    [{ radius: 3.5 }, wrongGeometry],
+  ] as const)
+    assert.throws(() => validateProject(project(invalid)), message, JSON.stringify(invalid));
 });
 test('twelve-card export instructions keep capture, print, and cut on Tabloid', () => {
   const guide = instructions({ ...EMPTY_PROJECT, settings: twelveCardSettings }, [], false);
